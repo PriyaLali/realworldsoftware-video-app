@@ -1,0 +1,30 @@
+# Python / Django
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+.env
+.env.*
+
+# Django static / media (we serve static via docker)
+staticfiles/
+media/
+
+# Node / React
+node_modules/
+build/
+dist/
+npm-debug.log
+yarn.lock
+package-lock.json
+
+# Docker
+docker-compose.override.yml
+**/env/*
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store

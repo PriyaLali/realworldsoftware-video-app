@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: viddb
+      MYSQL_USER: viduser
+      MYSQL_PASSWORD: vidpass
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    command: ["/wait-for-db.sh", "python", "manage.py", "runserver", "0.0.0.0:8100"]
+    volumes:
+      - ./backend:/code
+    env_file:
+      - ./backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8100:8100"
+    expose:
+      - "8100"
+
+  frontend:
+    build: ./frontend
+    volumes:
+    - ./frontend:/app
+    environment:
+      - PORT=3100
+      - REACT_APP_API_URL=http://localhost/api
+    ports:
+      - "3100:3100"
+    expose:
+      - "3100"
+
+  nginx:
+    image: nginx:stable
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./videos:/srv/videos:ro
+      - ./thumbnails:/srv/thumbnails:ro
+    depends_on:
+      - backend
+      - frontend
+
+volumes:
+  db_data:
